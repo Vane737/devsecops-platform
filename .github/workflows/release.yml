@@ -1,0 +1,27 @@
+name: Release
+on:
+  push: {tags: ["v*.*.*"]}
+permissions: {contents: write, packages: write}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r app/requirements-dev.txt && pytest app/tests
+      - name: Build
+        run: docker build -t ghcr.io/${{ github.repository }}/app:${{ github.ref_name }} app
+      - name: Trivy gate (bloquea CRITICAL)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ghcr.io/${{ github.repository }}/app:${{ github.ref_name }}
+          severity: CRITICAL
+          exit-code: "1"
+          ignore-unfixed: true
+      - uses: docker/login-action@v3
+        with: {registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}"}
+      - run: docker push ghcr.io/${{ github.repository }}/app:${{ github.ref_name }}
+      - uses: softprops/action-gh-release@v2
+        with: {generate_release_notes: true}

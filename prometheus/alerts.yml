@@ -1,0 +1,30 @@
+groups:
+- name: app
+  rules:
+  - alert: InstanceDown
+    expr: up{job="app"} == 0
+    for: 20s
+    labels: {severity: critical}
+    annotations: {summary: "Réplica {{ $labels.instance }} caída"}
+  - alert: HighErrorRate
+    expr: sum(rate(app_http_requests_total{status=~"5.."}[1m])) / sum(rate(app_http_requests_total[1m])) > 0.05
+    for: 30s
+    labels: {severity: warning}
+    annotations: {summary: "Más del 5% de respuestas 5xx"}
+  - alert: HighLatencyP95
+    expr: histogram_quantile(0.95, sum(rate(app_http_request_duration_seconds_bucket[1m])) by (le)) > 1
+    for: 30s
+    labels: {severity: warning}
+    annotations: {summary: "Latencia p95 > 1s"}
+- name: host
+  rules:
+  - alert: HostHighCPU
+    expr: 100 - (avg(rate(node_cpu_seconds_total{mode="idle"}[1m])) * 100) > 85
+    for: 1m
+    labels: {severity: warning}
+    annotations: {summary: "CPU del host > 85%"}
+  - alert: HostLowMemory
+    expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.1
+    for: 1m
+    labels: {severity: warning}
+    annotations: {summary: "Memoria disponible < 10%"}

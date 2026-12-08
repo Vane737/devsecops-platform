@@ -1,0 +1,12 @@
+filebeat.autodiscover:
+  providers:
+    - type: docker
+      hints.enabled: true      # usa las etiquetas co.elastic.logs/* de docker-compose
+processors:
+  - add_docker_metadata: ~
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+  index: "devsecops-logs-%{+yyyy.MM.dd}"
+setup.template.name: "devsecops-logs"
+setup.template.pattern: "devsecops-logs-*"
+setup.ilm.enabled: false
