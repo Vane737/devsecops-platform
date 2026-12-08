@@ -14,7 +14,7 @@ jobs:
       - name: Build
         run: docker build -t ghcr.io/${{ github.repository }}/app:${{ github.ref_name }} app
       - name: Trivy gate (bloquea CRITICAL)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ghcr.io/${{ github.repository }}/app:${{ github.ref_name }}
           severity: CRITICAL
